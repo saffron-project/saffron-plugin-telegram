@@ -1,0 +1,32 @@
+{
+  "id": "saffron.telegram",
+  "name": "Telegram",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "type": "publish",
+  "main": "dist/main.js",
+  "contributes": {
+    "publishTargets": [
+      {
+        "id": "telegram",
+        "name": "Telegram 频道",
+        "mode": "api",
+        "needsAccount": true
+      }
+    ],
+    "settingsPage": {
+      "view": "settings",
+      "keywords": ["账号", "机器人", "频道", "Telegram"]
+    },
+    "commands": [
+      {
+        "id": "saffron.telegram.addAccount",
+        "title": "添加 Telegram 频道"
+      },
+      {
+        "id": "saffron.telegram.bindBot",
+        "title": "绑定 Telegram 机器人"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@saffron/telegram",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.20.0",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "test": "vitest run src",
+    "package:plugin": "pnpm build && node scripts/package-plugin.mjs"
+  },
+  "dependencies": {
+    "@saffron/markdown": "github:saffron-project/saffron#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/markdown",
+    "@saffron/plugin-api": "github:saffron-project/saffron#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/plugin-api"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "6.1.0",
+    "vitest": "3.2.4"
+  }
+}
