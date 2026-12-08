@@ -6,8 +6,8 @@ Saffron 的 Telegram 频道发布插件。它是 saffron-project 下的独立第
 
 ## 使用
 
-1. 在 Telegram 中联系 `@BotFather` 创建机器人并复制令牌。
-2. 在 Saffron 的插件设置页打开 Telegram，点击「绑定机器人」并粘贴令牌。令牌只保存在系统钥匙串中。
+1. 在 Saffron 的插件设置页打开 Telegram，点击「绑定机器人」；在绑定对话框中点击「打开 @BotFather」，创建机器人并复制令牌。机器人只能在插件设置页绑定、更换或解绑。
+2. 把令牌粘贴到同一个绑定对话框并校验保存。令牌只保存在系统钥匙串中。
 3. 把机器人邀请进目标频道，设为管理员，并允许「发布消息」。
 4. 在 Telegram 插件设置页点击「添加频道」，填写：
    - 公开频道：`@channelname`、`channelname` 或 `https://t.me/channelname`；

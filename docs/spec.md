@@ -17,8 +17,7 @@
     "publishTargets": [{ "id": "telegram", "name": "Telegram 频道", "mode": "api", "needsAccount": true }],
     "settingsPage": { "view": "settings", "keywords": ["账号", "机器人", "频道", "Telegram"] },
     "commands": [
-      { "id": "saffron.telegram.addAccount", "title": "添加 Telegram 频道" },
-      { "id": "saffron.telegram.bindBot", "title": "绑定 Telegram 机器人" }
+      { "id": "saffron.telegram.addAccount", "title": "添加 Telegram 频道" }
     ] } }
 ```
 
@@ -39,10 +38,10 @@
 
 ## 机器人绑定
 
-- 设置页的「机器人」分组显示绑定状态，提供「绑定机器人 / 更换机器人」与已绑定时的「解绑机器人」。
-- 绑定对话框输入机器人令牌，按钮「校验并绑定」为 `busyButton`；插件调用 `getMe` 校验，要求 `is_bot` 为 true。通过后先写 `bot-token` 秘密，再写 `bot`；钥匙串不可用时提示并不保存绑定。
+- 设置页的「机器人」分组显示绑定状态，提供「绑定机器人 / 更换机器人」与已绑定时的「解绑机器人」。这是配置机器人绑定的唯一入口；命令面板与添加账号流程都不得打开绑定表单。
+- 绑定对话框输入机器人令牌，并提供可点击的「打开 @BotFather」链接（`https://telegram.me/BotFather`）；按钮「校验并绑定」为 `busyButton`。插件调用 `getMe` 校验，要求 `is_bot` 为 true。通过后先写 `bot-token` 秘密，再写 `bot`；钥匙串不可用时提示并不保存绑定。
 - 解绑需要确认。解绑只删除令牌与绑定信息，不删除已添加频道；重新绑定前发布会失败。
-- 添加账号前没有完整绑定（`bot` 或 `bot-token` 缺失）时，先显示「需要先绑定机器人」对话框；用户点击「去绑定」后进入绑定流程，绑定成功后继续添加频道，取消则返回 `null`。
+- 添加账号前没有完整绑定（`bot` 或 `bot-token` 缺失）时，先显示「需要先绑定机器人」对话框；用户只能取消或点击「打开设置」前往插件设置页绑定。该流程不得直接打开绑定表单，点击后本次添加账号返回 `null`，用户绑定完成后需重新添加频道。
 
 ## 频道账号
 
@@ -90,7 +89,8 @@ Telegram 没有发布去重键；如果请求超时、Worker 终止或发送多�
 - 频道输入解析：用户名、t.me 公开链接、私有 `t.me/c` 链接、数字 ID 与非法输入；
 - 公开 / 私有频道消息 URL；
 - `getChat` 与 `getChatMember` 校验，含机器人无发布权限；
-- 添加账号前未绑定机器人时先提示绑定；
+- 添加账号前未绑定机器人时只提示并跳转设置，不在添加账号流程中打开绑定表单；
+- 绑定对话框包含 @BotFather 链接，点击后打开 `https://telegram.me/BotFather`；
 - 绑定成功后令牌只写入 secrets，不写入 storage；
 - Markdown 格式、图片顺序、引用图片、超长文本切分；
 - 文本与图片顺序发送、发布记录、媒体 `file_id` 缓存复用；

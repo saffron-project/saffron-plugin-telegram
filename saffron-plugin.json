@@ -25,10 +25,6 @@
       {
         "id": "saffron.telegram.addAccount",
         "title": "添加 Telegram 频道"
-      },
-      {
-        "id": "saffron.telegram.bindBot",
-        "title": "绑定 Telegram 机器人"
       }
     ]
   }

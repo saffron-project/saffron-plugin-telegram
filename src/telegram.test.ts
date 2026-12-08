@@ -1,6 +1,6 @@
 import { type PluginContext, SaffronError } from '@saffron/plugin-api';
 import { expect, it, vi } from 'vitest';
-import {
+import plugin, {
   channelMessageUrl,
   createTelegram,
   parseChannelInput,
@@ -51,6 +51,7 @@ function fixture() {
   });
   const dialogs: any[] = [];
   const releases: Function[] = [];
+  const actionHandlers: Record<string, Function> = {};
   const ctx = {
     storage: {
       get: async (key: string) => store.get(key),
@@ -77,7 +78,13 @@ function fixture() {
         ref.startsWith('https:') ? null : 'posts/' + ref,
       readFile: async () => new Uint8Array([1, 2, 3]),
     },
-    publish: { notifyAccountsChanged: vi.fn() },
+    publish: {
+      notifyAccountsChanged: vi.fn(),
+      registerTarget: vi.fn(),
+    },
+    commands: {
+      register: vi.fn(() => ({ setEnabled() {}, dispose() {} })),
+    },
     ui: {
       setView: vi.fn(),
       updateDialog: vi.fn(),
@@ -86,7 +93,13 @@ function fixture() {
         dialogs.push(spec);
         return new Promise((resolve) => releases.push(resolve));
       },
+      openSettings: vi.fn(async () => {}),
+      onAction: vi.fn((viewId: string, cb: Function) => {
+        actionHandlers[viewId] = cb;
+        return { dispose() {} };
+      }),
     },
+    shell: { openExternal: vi.fn(async () => {}) },
   } as unknown as PluginContext;
   return {
     telegram: createTelegram(ctx),
@@ -98,6 +111,7 @@ function fixture() {
     add,
     dialogs,
     releases,
+    actionHandlers,
   };
 }
 
@@ -181,14 +195,20 @@ it('rejects channels where the bot cannot post', async () => {
   );
 });
 
-it('prompts to bind a bot before adding a channel account', async () => {
+it('directs unbound users to settings instead of binding in the account flow', async () => {
   const f = fixture();
   f.store.delete('bot');
   f.secrets.delete('bot-token');
   const promise = f.telegram.addAccount();
   await vi.waitFor(() => expect(f.dialogs[0]?.title).toBe('需要先绑定机器人'));
-  f.releases[0]({ button: 'cancel', values: {} });
+  expect(f.dialogs[0].buttons.map((button: any) => button.id)).toEqual([
+    'cancel',
+    'settings',
+  ]);
+  f.releases[0]({ button: 'settings', values: {} });
   await expect(promise).resolves.toBeNull();
+  expect(f.ctx.ui.openSettings).toHaveBeenCalledTimes(1);
+  expect(f.dialogs).toHaveLength(1);
 });
 
 it('binds a validated bot and stores the token only in secrets', async () => {
@@ -204,6 +224,11 @@ it('binds a validated bot and stores the token only in secrets', async () => {
     },
   }));
   const promise = f.telegram.bindBot();
+  expect(f.dialogs[0].view.children).toContainEqual({
+    type: 'link',
+    id: 'botfather',
+    label: '打开 @BotFather',
+  });
   await f.dialogs[0].onBusyClick({ token });
   expect(f.secrets.get('bot-token')).toBe(token);
   expect(f.store.get('bot')).toMatchObject({ id: 42, username: 'publishbot' });
@@ -211,6 +236,20 @@ it('binds a validated bot and stores the token only in secrets', async () => {
   expect(f.ctx.ui.closeDialog).toHaveBeenCalled();
   f.releases[0]({ button: 'save', values: {} });
   await expect(promise).resolves.toMatchObject({ id: 42 });
+});
+
+
+it('opens BotFather from the binding dialog link', async () => {
+  const f = fixture();
+  await plugin.activate(f.ctx);
+  await f.actionHandlers.dialog({
+    nodeId: 'botfather',
+    action: 'click',
+    windowId: 'main',
+  });
+  expect(f.ctx.shell.openExternal).toHaveBeenCalledWith(
+    'https://telegram.me/BotFather',
+  );
 });
 
 it('publishes ordered text and image posts, records history, and reuses uploaded media', async () => {

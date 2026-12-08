@@ -12,6 +12,8 @@ import { buildPostItems, type MediaPostItem, type TextPostItem } from './format.
 import { messages } from './messages.js';
 import { callTelegram, isHtmlEntityError, uploadTelegram } from './telegram.js';
 
+const BOTFATHER_URL = 'https://telegram.me/BotFather';
+
 export interface TelegramBot {
   id: number;
   username?: string;
@@ -216,6 +218,7 @@ export function createTelegram(ctx: PluginContext) {
       gap: 15,
       children: [
         { type: 'text', text: messages.bindHelp, tone: 'muted' },
+        { type: 'link', id: 'botfather', label: messages.openBotFather },
         {
           type: 'input',
           id: 'token',
@@ -349,14 +352,14 @@ export function createTelegram(ctx: PluginContext) {
           view: { type: 'text', text: messages.bindRequiredBody },
           buttons: [
             { id: 'cancel', label: messages.cancel },
-            { id: 'bind', label: messages.bindNow, variant: 'primary' },
+            { id: 'settings', label: messages.openSettings, variant: 'primary' },
           ],
-          defaultButton: 'bind',
+          defaultButton: 'settings',
         },
         opts,
       );
-      if (prompt.button !== 'bind') return null;
-      if (!(await bindBot(opts))) return null;
+      if (prompt.button === 'settings') await ctx.ui.openSettings();
+      return null;
     }
 
     let alive = true;
@@ -593,8 +596,9 @@ export default definePlugin({
     ctx.commands.register('saffron.telegram.addAccount', {
       run: () => telegram.addAccount(),
     });
-    ctx.commands.register('saffron.telegram.bindBot', {
-      run: () => telegram.bindBot(),
+    ctx.ui.onAction('dialog', async (action) => {
+      if (action.nodeId === 'botfather')
+        await ctx.shell.openExternal(BOTFATHER_URL);
     });
     ctx.ui.onAction('settings', async (action) => {
       if (action.nodeId === 'bind' || action.nodeId === 'rebind')
