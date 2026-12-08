@@ -18,16 +18,7 @@ Telegram 邀请链接（`t.me/+…` 或 `t.me/joinchat/…`）不能用于 Bot A
 
 ## 安装
 
-当前 Saffron 支持从本地文件夹安装插件，尚无插件市场：
-
-```sh
-git clone https://github.com/saffron-project/saffron-plugin-telegram.git
-cd saffron-plugin-telegram
-pnpm install --frozen-lockfile
-pnpm build
-```
-
-然后在 Saffron 的「设置 → 插件管理 → 安装插件」中选择本仓库目录。安装时会复制 `saffron-plugin.json` 与 `dist/main.js`；之后升级插件时重新执行 `pnpm install --frozen-lockfile && pnpm build`，再从同一目录安装一次。
+在 Saffron 中打开「设置 → 插件市场」，找到 Telegram 并安装。安装后立即可用；之后可在「设置 → 已安装插件」中检查更新。
 
 ## 开发
 

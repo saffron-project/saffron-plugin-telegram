@@ -10,6 +10,8 @@
 
 ```json
 { "id": "saffron.telegram", "name": "Telegram", "version": "0.1.0", "apiVersion": 1, "type": "publish",
+  "author": "saffron-project", "description": "发布文章到 Telegram 频道，支持多频道、图片与长文拆分。",
+  "repository": "https://github.com/saffron-project/saffron-plugin-telegram",
   "main": "dist/main.js",
   "contributes": {
     "publishTargets": [{ "id": "telegram", "name": "Telegram 频道", "mode": "api", "needsAccount": true }],
