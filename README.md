@@ -16,6 +16,16 @@ Saffron 的 Telegram 频道发布插件。它是 saffron-project 下的独立第
 
 Telegram 邀请链接（`t.me/+…` 或 `t.me/joinchat/…`）不能用于 Bot API 查询频道，插件不支持用邀请链接添加频道。重复发布会创建新的频道消息，不会编辑旧消息。
 
+## 代理
+
+Telegram 插件设置页顶部可单独设置代理：
+
+- 「跟随全局」：使用 Saffron 全局代理设置与环境变量；
+- 「不使用代理」：Telegram 请求直连；
+- 「自定义代理」：Telegram 请求使用下方「代理地址」，支持 `http`、`https`、`socks5`、`socks5h`；「绕过代理」使用逗号分隔规则，例如 `localhost, 127.0.0.1, .example.com`。
+
+代理只作用于 Telegram 插件的机器人校验、频道校验与发布请求，不影响其他插件或 Saffron 本体。
+
 ## 安装
 
 在 Saffron 中打开「设置 → 插件市场」，找到 Telegram 并安装。安装后立即可用；之后可在「设置 → 已安装插件」中检查更新。

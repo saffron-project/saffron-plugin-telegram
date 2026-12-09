@@ -15,7 +15,16 @@
   "main": "dist/main.js",
   "contributes": {
     "publishTargets": [{ "id": "telegram", "name": "Telegram 频道", "mode": "api", "needsAccount": true }],
-    "settingsPage": { "view": "settings", "keywords": ["账号", "机器人", "频道", "Telegram"] },
+    "settings": [
+      { "key": "proxyMode", "title": "代理", "type": "enum", "default": "inherit",
+        "options": [
+          { "value": "inherit", "label": "跟随全局" },
+          { "value": "direct", "label": "不使用代理" },
+          { "value": "custom", "label": "自定义代理" } ] },
+      { "key": "proxyUrl", "title": "代理地址", "type": "string", "default": "", "placeholder": "http://127.0.0.1:7890" },
+      { "key": "proxyNoProxy", "title": "绕过代理", "type": "string", "default": "",
+        "placeholder": "localhost, 127.0.0.1, .example.com" } ],
+    "settingsPage": { "view": "settings", "keywords": ["账号", "机器人", "频道", "代理", "Telegram"] },
     "commands": [
       { "id": "saffron.telegram.addAccount", "title": "添加 Telegram 频道" }
     ] } }
@@ -35,6 +44,14 @@
   - `label` 为 `<频道名> · @<用户名>`，私有频道没有用户名时为 `<频道名> · <频道 ID>`。
 - 本地上传媒体缓存按每项一个键保存：`media:<bot.id>:<account.id>:<sendPhoto|sendDocument>:<文件内容 SHA-256>` → `{ fileId, uploadedAt }`。缓存失败不影响发布。
 - 写发布记录的补偿键：`pending:<article.path>:<account.id>`，规则见 §发布 第 4 步。
+
+## 代理设置
+
+- 插件声明三个核心管理设置：`proxyMode`、`proxyUrl` 与 `proxyNoProxy`；它们显示在 Telegram 插件设置页顶部，值由 `ctx.settings` 快照读取。
+- `proxyMode`：`inherit` 表示不传请求级代理，继续跟随 Saffron 全局代理与环境变量；`direct` 表示 Telegram 请求不使用代理；`custom` 表示 Telegram 请求使用 `proxyUrl`。
+- `proxyUrl` 必须是绝对 URL，scheme 只支持 `http`、`https`、`socks5`、`socks5h`；必须有主机，不得带路径（`/` 除外）、query 或 fragment。选择 `custom` 时地址为空或非法，请求在发送前以「自定义代理地址无效」失败。
+- `proxyNoProxy` 是逗号分隔绕过规则，语义遵循 Saffron 仓库 `docs/specs/core/proxyconfig.md`；只有 `custom` 模式使用它。
+- 代理设置作用于本插件所有 Telegram Bot API 请求，包括机器人校验、频道校验、消息发送、远程图片发送与本地媒体上传；不作用于其他插件或 Saffron 本体。
 
 ## 机器人绑定
 
@@ -80,7 +97,7 @@ Telegram 没有发布去重键；如果请求超时、Worker 终止或发送多�
 
 ## 设置页（E3）
 
-`settings` 视图分「机器人」与「频道」两组：机器人状态与绑定操作、频道列表（每行 `[删除]`）与「添加频道」。不显示机器人令牌。
+`settings` 视图上方由宿主显示声明式代理设置，下方自定义视图分「机器人」与「频道」两组：机器人状态与绑定操作、频道列表（每行 `[删除]`）与「添加频道」。不显示机器人令牌。
 
 ## 测试
 
@@ -95,6 +112,7 @@ Telegram 没有发布去重键；如果请求超时、Worker 终止或发送多�
 - Markdown 格式、图片顺序、引用图片、超长文本切分；
 - 文本与图片顺序发送、发布记录、媒体 `file_id` 缓存复用；
 - 写发布记录失败后的补偿，补偿失败不得产生远端请求；
+- `inherit` / `direct` / `custom` 代理配置生成与非法代理地址；自定义代理必须传入 Telegram API 请求；
 - 网络错误中的令牌脱敏。
 
 真实 Telegram 验证需要用户自己的机器人与频道，不纳入自动化测试；发布插件前手工核对：绑定、无权限提示、公开频道、私有频道、长文拆分、本地与远程图片。

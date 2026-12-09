@@ -5,6 +5,7 @@ import plugin, {
   createTelegram,
   parseChannelInput,
 } from './main.js';
+import { requestProxy } from './telegram.js';
 
 const bot = {
   id: 42,
@@ -26,6 +27,11 @@ function fixture() {
     ['bot', bot],
   ]);
   const secrets = new Map<string, string>([['bot-token', token]]);
+  const settings = new Map<string, unknown>([
+    ['proxyMode', 'inherit'],
+    ['proxyUrl', ''],
+    ['proxyNoProxy', ''],
+  ]);
   const history: any[] = [];
   let messageId = 0;
   const fetch = vi.fn(async (url: string, init: any): Promise<any> => {
@@ -72,6 +78,10 @@ function fixture() {
       },
     },
     net: { fetch },
+    settings: {
+      get: (key: string) => settings.get(key),
+      onDidChange: () => ({ dispose() {} }),
+    },
     publishHistory: { list: async () => history, add },
     workspace: {
       resolve: (_path: string, ref: string) =>
@@ -106,6 +116,7 @@ function fixture() {
     ctx,
     store,
     secrets,
+    settings,
     history,
     fetch,
     add,
@@ -140,6 +151,42 @@ it('builds public and private channel post links', () => {
   expect(channelMessageUrl({ chatId: channel.chatId }, 9)).toBe(
     'https://t.me/c/1234567890/9',
   );
+});
+
+it('builds request proxy configuration from plugin settings', () => {
+  const f = fixture();
+  expect(requestProxy(f.ctx)).toBeUndefined();
+  f.settings.set('proxyMode', 'direct');
+  expect(requestProxy(f.ctx)).toEqual({ mode: 'direct' });
+  f.settings.set('proxyMode', 'custom');
+  f.settings.set('proxyUrl', ' socks5h://127.0.0.1:1080 ');
+  f.settings.set('proxyNoProxy', 'localhost, .example.com');
+  expect(requestProxy(f.ctx)).toEqual({
+    mode: 'custom',
+    url: 'socks5h://127.0.0.1:1080',
+    noProxy: 'localhost, .example.com',
+  });
+  f.settings.set('proxyUrl', 'https://proxy.example.com/path');
+  expect(() => requestProxy(f.ctx)).toThrow('自定义代理地址无效');
+});
+
+it('passes the configured proxy to Telegram API requests', async () => {
+  const f = fixture();
+  f.settings.set('proxyMode', 'custom');
+  f.settings.set('proxyUrl', 'http://127.0.0.1:7890');
+  f.fetch.mockImplementation(async () => ({
+    status: 200,
+    headers: {},
+    body: {
+      ok: true,
+      result: { id: 42, is_bot: true, username: 'publishbot', first_name: 'Publish Bot' },
+    },
+  }));
+  await f.telegram.verifyBot(token);
+  expect(f.fetch.mock.calls[0][1].proxy).toEqual({
+    mode: 'custom',
+    url: 'http://127.0.0.1:7890',
+  });
 });
 
 it('validates that the bot can post to the selected channel', async () => {

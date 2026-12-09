@@ -21,6 +21,7 @@ export const messages = {
   bindHelp: '创建机器人并复制令牌；令牌只保存在系统钥匙串中。',
   openBotFather: '打开 @BotFather',
   invalidBotToken: '机器人令牌无效',
+  invalidProxyUrl: '自定义代理地址无效；支持 http、https、socks5 或 socks5h',
   enterBotToken: '请输入机器人令牌',
   keyringUnavailable: '系统钥匙串不可用，无法保存机器人令牌',
   bindRequiredTitle: '需要先绑定机器人',

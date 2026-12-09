@@ -11,8 +11,8 @@
     "package:plugin": "pnpm build && node scripts/package-plugin.mjs"
   },
   "dependencies": {
-    "@saffron/markdown": "github:saffron-project/saffron#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/markdown",
-    "@saffron/plugin-api": "github:saffron-project/saffron#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/plugin-api"
+    "@saffron/markdown": "github:saffron-project/saffron#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/markdown",
+    "@saffron/plugin-api": "github:saffron-project/saffron#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/plugin-api"
   },
   "devDependencies": {
     "typescript": "5.9.3",

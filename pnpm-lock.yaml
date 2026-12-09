@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@saffron/markdown':
-        specifier: github:saffron-project/saffron#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/markdown
-        version: git+https://github.com/saffron-project/saffron.git#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/markdown
+        specifier: github:saffron-project/saffron#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/markdown
+        version: git+https://github.com/saffron-project/saffron.git#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/markdown
       '@saffron/plugin-api':
-        specifier: github:saffron-project/saffron#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/plugin-api
-        version: git+https://github.com/saffron-project/saffron.git#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/plugin-api
+        specifier: github:saffron-project/saffron#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/plugin-api
+        version: git+https://github.com/saffron-project/saffron.git#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/plugin-api
     devDependencies:
       typescript:
         specifier: 5.9.3
@@ -310,12 +310,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@saffron/markdown@git+https://github.com/saffron-project/saffron.git#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/markdown':
-    resolution: {commit: 18cd73ce78c2329235d13220a508c71f71382465, path: /packages/markdown, repo: https://github.com/saffron-project/saffron.git, type: git}
+  '@saffron/markdown@git+https://github.com/saffron-project/saffron.git#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/markdown':
+    resolution: {commit: 401bbb86334cd4e3c514cae84604d351e1ed41ba, path: /packages/markdown, repo: https://github.com/saffron-project/saffron.git, type: git}
     version: 0.1.0
 
-  '@saffron/plugin-api@git+https://github.com/saffron-project/saffron.git#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/plugin-api':
-    resolution: {commit: 18cd73ce78c2329235d13220a508c71f71382465, path: /packages/plugin-api, repo: https://github.com/saffron-project/saffron.git, type: git}
+  '@saffron/plugin-api@git+https://github.com/saffron-project/saffron.git#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/plugin-api':
+    resolution: {commit: 401bbb86334cd4e3c514cae84604d351e1ed41ba, path: /packages/plugin-api, repo: https://github.com/saffron-project/saffron.git, type: git}
     version: 0.1.0
 
   '@types/chai@5.2.3':
@@ -987,7 +987,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.69.3':
     optional: true
 
-  '@saffron/markdown@git+https://github.com/saffron-project/saffron.git#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/markdown':
+  '@saffron/markdown@git+https://github.com/saffron-project/saffron.git#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/markdown':
     dependencies:
       '@types/mdast': 4.0.4
       rehype-stringify: 10.0.1
@@ -998,7 +998,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@saffron/plugin-api@git+https://github.com/saffron-project/saffron.git#18cd73ce78c2329235d13220a508c71f71382465&path:/packages/plugin-api': {}
+  '@saffron/plugin-api@git+https://github.com/saffron-project/saffron.git#401bbb86334cd4e3c514cae84604d351e1ed41ba&path:/packages/plugin-api': {}
 
   '@types/chai@5.2.3':
     dependencies:

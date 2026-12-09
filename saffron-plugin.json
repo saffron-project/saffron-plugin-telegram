@@ -17,9 +17,36 @@
         "needsAccount": true
       }
     ],
+    "settings": [
+      {
+        "key": "proxyMode",
+        "title": "代理",
+        "type": "enum",
+        "default": "inherit",
+        "options": [
+          { "value": "inherit", "label": "跟随全局" },
+          { "value": "direct", "label": "不使用代理" },
+          { "value": "custom", "label": "自定义代理" }
+        ]
+      },
+      {
+        "key": "proxyUrl",
+        "title": "代理地址",
+        "type": "string",
+        "default": "",
+        "placeholder": "http://127.0.0.1:7890"
+      },
+      {
+        "key": "proxyNoProxy",
+        "title": "绕过代理",
+        "type": "string",
+        "default": "",
+        "placeholder": "localhost, 127.0.0.1, .example.com"
+      }
+    ],
     "settingsPage": {
       "view": "settings",
-      "keywords": ["账号", "机器人", "频道", "Telegram"]
+      "keywords": ["账号", "机器人", "频道", "代理", "Telegram"]
     },
     "commands": [
       {

@@ -1,6 +1,7 @@
 import {
   type ErrorCode,
   type PluginContext,
+  type ProxyConfig,
   SaffronError,
 } from '@saffron/plugin-api';
 import { messages } from './messages.js';
@@ -64,6 +65,31 @@ function convertTransportError(token: string, error: unknown): never {
   );
 }
 
+function validProxyUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      ['http:', 'https:', 'socks5:', 'socks5h:'].includes(url.protocol) &&
+      !!url.host &&
+      (!url.pathname || url.pathname === '/') &&
+      !url.search &&
+      !url.hash
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function requestProxy(ctx: PluginContext): ProxyConfig | undefined {
+  const mode = ctx.settings.get<string>('proxyMode');
+  if (mode === 'direct') return { mode: 'direct' };
+  if (mode !== 'custom') return undefined;
+  const url = String(ctx.settings.get<string>('proxyUrl') ?? '').trim();
+  if (!validProxyUrl(url)) throw failure('invalid', messages.invalidProxyUrl);
+  const noProxy = String(ctx.settings.get<string>('proxyNoProxy') ?? '').trim();
+  return { mode: 'custom', url, ...(noProxy ? { noProxy } : {}) };
+}
+
 export async function callTelegram<T = any>(
   ctx: PluginContext,
   token: string,
@@ -77,6 +103,7 @@ export async function callTelegram<T = any>(
       body: JSON.stringify(payload),
       timeoutMs: 30000,
       responseType: 'json',
+      proxy: requestProxy(ctx),
     });
     const body = response.body as any;
     if (body?.ok === true) return body.result as T;
@@ -108,6 +135,7 @@ export async function uploadTelegram<T = any>(
       body: { multipart: parts },
       timeoutMs: 120000,
       responseType: 'json',
+      proxy: requestProxy(ctx),
     });
     const body = response.body as any;
     if (body?.ok === true) return body.result as T;
